@@ -22,3 +22,6 @@
 	enabled = true
 [remote]
 	pushDefault = origin
+[credential "https://ampcode.com/"]
+	helper = 
+	helper = !amp git-credential-helper
