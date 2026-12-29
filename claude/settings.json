@@ -77,19 +77,6 @@
     }
   },
   "effortLevel": "medium",
-  "modelSettings": {
-    "claude-fable-5-1": {
-      "effortLevel": "low"
-    },
-    "claude-opus-5-5": {
-      "effortLevel": "medium",
-      "autoCompactWindow": "auto"
-    },
-    "claude-sonnet-5-5": {
-      "effortLevel": "high",
-      "autoCompactWindow": "auto"
-    }
-  },
   "promptSuggestionEnabled": false,
   "tui": "default",
   "skipDangerousModePermissionPrompt": true,
