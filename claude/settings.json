@@ -1,6 +1,9 @@
 {
   "cleanupPeriodDays": 90,
   "permissions": {
+    "allow": [
+      "mcp__pencil"
+    ],
     "defaultMode": "bypassPermissions"
   },
   "model": "sonnet",
@@ -11,6 +14,28 @@
           {
             "type": "command",
             "command": "/bin/sh -c 'rex __internal session-start --agent claude 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "tldraw-offline",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ~/skills/tldraw-offline/inject-server-context.mjs SubagentStart"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal prompt-submit --agent claude 2>/dev/null || true'",
             "timeout": 5
           }
         ]
