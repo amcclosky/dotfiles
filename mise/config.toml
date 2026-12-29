@@ -7,15 +7,16 @@ codex = "latest"
 fnox = "latest"
 gcloud = { version = "latest", postinstall = "\"$MISE_TOOL_INSTALL_PATH/bin/gcloud\" components install beta --quiet" }
 herdr = "latest"
-node = "24.13.0"
+node = "24.24.0"
 uv = "latest"
 "npm:@earendil-works/pi-coding-agent" = "latest"
 "npm:@hubspot/cli" = "latest"
 "npm:@sentry/dotagents" = "latest"
-"npm:cf" = "1.0.0-beta.18"
-"pipx:modal" = "latest"
+"npm:cf" = "1.3.0"
+"pipx:modal" = "1.7.0"
 "npm:appium" = "3.8.0"
 "npm:agent-device" = "latest"
+pnpm = "12.11.2"
 
 [settings]
 trusted_config_paths = ["~/code/backflip-dw"]
