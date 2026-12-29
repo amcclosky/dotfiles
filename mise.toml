@@ -37,6 +37,8 @@
 "brew:lastpass-cli" = { version = "latest", os = "macos" }
 "brew:cloudflared" = { version = "latest", os = "macos" }
 "brew:tailcat" = { version = "latest", os = "macos" }
+# tailscaled, not the Mac app, so Tailscale starts at boot: see install-tailscaled
+"brew:tailscale" = { version = "latest", os = "macos" }
 "brew:atlassian/acli/acli" = { version = "latest", os = "macos" }
 "brew:asimov" = { version = "latest", os = "macos" }
 
@@ -55,7 +57,6 @@
 "brew-cask:anthropics/tap/ant" = { version = "latest", os = "macos" }
 "brew-cask:github" = { version = "latest", os = "macos" }
 "brew-cask:openlogi" = { version = "latest", os = "macos" }
-"brew-cask:tailscale-app" = { version = "latest", os = "macos" }
 "brew-cask:visual-studio-code" = { version = "latest", os = "macos" }
 "brew-cask:orbstack" = { version = "latest", os = "macos" }
 
@@ -110,10 +111,32 @@ fnox get CODE_REPOS | while read -r dir url; do
 done
 '''
 
+# Tailscale's installer copies tailscaled to /usr/local/bin, owned by root, and
+# loads com.tailscale.tailscaled. Rerun after upgrading the formula. Don't run it
+# alongside Tailscale.app: Macs that still have the app are skipped.
+[tasks.install-tailscaled]
+description = "Run tailscaled as a system daemon, so Tailscale starts before login"
+raw = true
+run = '''
+[ "$(uname -s)" = Darwin ] || exit 0
+if [ -d /Applications/Tailscale.app ]; then
+  echo "Tailscale.app is installed, skipping tailscaled. To switch, see README.md."
+  exit 0
+fi
+src=/opt/homebrew/opt/tailscale/bin/tailscaled
+[ -x "$src" ] || { echo "$src not found: install brew:tailscale first" >&2; exit 1; }
+if cmp -s "$src" /usr/local/bin/tailscaled && launchctl print system/com.tailscale.tailscaled >/dev/null 2>&1; then
+  echo "tailscaled already installed"
+  exit 0
+fi
+sudo "$src" install-system-daemon || exit 1
+echo "tailscaled installed. If this Mac isn't on the tailnet yet, run: sudo tailscale up"
+'''
+
 # mise runs the `bootstrap` task last, on every `mise bootstrap`.
 [tasks.bootstrap]
-description = "Install the Claude Code CLI, clone the ~/code repos and install the VS Code extensions"
-depends = ["install-claude", "clone-repos"]
+description = "Install the Claude Code CLI and tailscaled, clone the ~/code repos and install the VS Code extensions"
+depends = ["install-claude", "clone-repos", "install-tailscaled"]
 run = '''
 code="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
 [ -x "$code" ] || { echo "VS Code not installed, skipping extensions"; exit 0; }

@@ -8,8 +8,9 @@ Set up a Mac with [mise bootstrap](https://mise.jdx.dev/bootstrap.html).
 - `[bootstrap.macos.*]`: Dock, Finder and other macOS settings. Run
   `mise -C ~/.dotfiles run restart-ui` (or log out) to see them.
 - `[tasks.bootstrap]`: runs `install-claude` (the Claude Code native
-  installer, skipped if `~/.local/bin/claude` exists) and `clone-repos`, then
-  installs the VS Code extensions in `vscode/extensions.txt`
+  installer, skipped if `~/.local/bin/claude` exists), `clone-repos` and
+  `install-tailscaled` (asks for your password when it has to change something),
+  then installs the VS Code extensions in `vscode/extensions.txt`
 - `fnox.toml`: `CODE_REPOS`, the repos `clone-repos` clones into `~/code`.
   It's age-encrypted to `~/.ssh/id_ed25519`, since this repo is public.
 
@@ -72,10 +73,36 @@ Global CLI tools that mise installs itself (node, bun, codex, gcloud, aws,
 1. Do these by hand:
     - [ ] Install Rex Beta (no cask), from the [installation docs](https://www.superlogical.com/rex/docs/installation)
       (needs a Discord login)
+    - [ ] Join the tailnet with `sudo tailscale up`, then disable key expiry for
+      the Mac in the [admin console](https://login.tailscale.com/admin/machines)
 
 1. Put machine-specific settings and secrets in `~/.dotfiles/.zshrc.local`
    (gitignored). Machine-specific aliases go in `~/.dotfiles/.alias.local`
    (gitignored), e.g. the `cca`/`ccb`/`ccmc` Claude profile aliases.
+
+## Tailscale
+
+Macs run the open source `tailscaled` as a system daemon instead of the Mac app,
+so Tailscale starts at boot, before anyone logs in. With FileVault on, it starts
+once the disk is unlocked (at the login screen, or over SSH from the local
+network). There's no menu bar app, and a Mac can offer an exit node but not use
+one.
+
+To switch a Mac that has the app, be at the Mac or connected over the local
+network, because Tailscale drops partway through:
+
+1. Quit Tailscale, delete `/Applications/Tailscale.app` in Finder (this also
+   removes its system extension), and restart if macOS asks.
+1. `sudo rm -f /usr/local/bin/tailscale`, the app's command line wrapper.
+1. `mise -C ~/.dotfiles bootstrap packages apply brew:tailscale`, then
+   `mise -C ~/.dotfiles run install-tailscaled`.
+1. `sudo tailscale up`, adding flags for anything the Mac offered before, such as
+   `--advertise-exit-node`.
+1. In the admin console, remove the old device, give the new one its name, and
+   disable key expiry.
+
+After upgrading the `tailscale` formula, run
+`mise -C ~/.dotfiles run install-tailscaled` to update the daemon.
 
 ## Keeping it up to date
 
