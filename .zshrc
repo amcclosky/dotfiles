@@ -105,6 +105,9 @@ export PATH="$HOME/.bun/bin:$PATH"
 # grok
 export PATH="$HOME/.grok/bin:$PATH"
 
+# opencode
+export PATH="$HOME/.opencode/bin:$PATH"
+
 # hubspot
 export PATH="$HOME/.hubspot/bin:$PATH"
 
